@@ -1,4 +1,5 @@
 import { FLOORS, PLANS, UNITS, unitById, fmtEur, fmtM2, fmtNum, fmtInt } from './data.js';
+import { doorsFor, windowsFor } from './plan-logic.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -147,28 +148,6 @@ $('#tbody').addEventListener('click', (e) => { const tr = e.target.closest('tr[d
 /* ------------------------------------------------------------------ */
 /* Grundriss                                                           */
 /* ------------------------------------------------------------------ */
-const EPS = 1e-6;
-const eq = (a, b) => Math.abs(a - b) < EPS;
-
-function doorFor(r, hall, living) {
-  const [, x, y, w, h] = r;
-  for (const t of [hall, living]) {
-    if (!t || t === r) continue;
-    const [, tx, ty, tw, th] = t;
-    const ox1 = Math.max(x, tx), ox2 = Math.min(x + w, tx + tw);
-    const oy1 = Math.max(y, ty), oy2 = Math.min(y + h, ty + th);
-    if (ox2 - ox1 > 0.9) {
-      if (eq(y + h, ty)) return { o: 'h', at: y + h, a: ox1 + 0.15, dir: -1 };
-      if (eq(y, ty + th)) return { o: 'h', at: y, a: ox1 + 0.15, dir: 1 };
-    }
-    if (oy2 - oy1 > 0.9) {
-      if (eq(x + w, tx)) return { o: 'v', at: x + w, a: oy1 + 0.15, dir: -1 };
-      if (eq(x, tx + tw)) return { o: 'v', at: x, a: oy1 + 0.15, dir: 1 };
-    }
-  }
-  return null;
-}
-
 function drawPlan(u) {
   const svg = $('#plan');
   const P = PLANS[u.planKey];
@@ -192,23 +171,9 @@ function drawPlan(u) {
   L.push(`<rect class="ln" pathLength="1" ${dl()} x="0" y="0" width="${W}" height="${D}" stroke-width=".3"/>`);
 
   // Türen
-  const hall = P.rooms.find((r) => r[5] === 'hall');
-  const living = P.rooms.find((r) => r[5] === 'living');
-  const doors = [];
-  for (const r of P.rooms) {
-    if (r[5] === 'living') continue;
-    if (r === hall) {
-      if (!P.ext.top) doors.push({ o: 'h', at: 0, a: r[1] + 0.5, dir: 1, entry: true });
-      else doors.push({ o: 'v', at: 0, a: r[2] + 0.35, dir: 1, entry: true });
-      if (living) { const d = doorFor(r, living, null); if (d) doors.push({ ...d, open: true }); }
-      continue;
-    }
-    const d = doorFor(r, hall, living);
-    if (d) doors.push(d);
-  }
-  const dw = 0.85;
+  const doors = doorsFor(P);
   for (const d of doors) {
-    const w = d.entry ? 1.0 : dw;
+    const w = d.w;
     if (d.o === 'h') {
       L.push(`<line class="gap" x1="${d.a}" y1="${d.at}" x2="${d.a + w}" y2="${d.at}" stroke-width="${d.entry ? 0.34 : 0.15}"/>`);
       if (!d.open) {
@@ -231,25 +196,11 @@ function drawPlan(u) {
   }
 
   // Fenster
-  for (const r of P.rooms) {
-    if (!(r[5] === 'living' || r[5].startsWith('bed') || (P.ext.top && r[5] === 'bath'))) continue;
-    const [, x, y, w, h] = r;
-    const edges = [];
-    if (P.ext.bottom && eq(y + h, D)) edges.push(['h', D, x, w]);
-    if (P.ext.top && eq(y, 0)) edges.push(['h', 0, x, w]);
-    if (P.ext.left && eq(x, 0)) edges.push(['v', 0, y, h]);
-    if (P.ext.right && eq(x + w, W)) edges.push(['v', W, y, h]);
-    for (const [o, at, s, len] of edges) {
-      const n = len > 4.5 ? 2 : 1;
-      for (let i = 0; i < n; i++) {
-        const wl = Math.min(1.4, len * 0.42);
-        const c = s + (len / (n + 1)) * (i + 1);
-        if (o === 'h') {
-          L.push(`<rect class="win" x="${c - wl / 2}" y="${at - 0.15}" width="${wl}" height=".3" stroke-width=".03"/><line x1="${c - wl / 2}" y1="${at}" x2="${c + wl / 2}" y2="${at}" stroke="#0b0c10" stroke-width=".03"/>`);
-        } else {
-          L.push(`<rect class="win" x="${at - 0.15}" y="${c - wl / 2}" width=".3" height="${wl}" stroke-width=".03"/><line x1="${at}" y1="${c - wl / 2}" x2="${at}" y2="${c + wl / 2}" stroke="#0b0c10" stroke-width=".03"/>`);
-        }
-      }
+  for (const { o, at, c, wl } of windowsFor(P)) {
+    if (o === 'h') {
+      L.push(`<rect class="win" x="${c - wl / 2}" y="${at - 0.15}" width="${wl}" height=".3" stroke-width=".03"/><line x1="${c - wl / 2}" y1="${at}" x2="${c + wl / 2}" y2="${at}" stroke="#0b0c10" stroke-width=".03"/>`);
+    } else {
+      L.push(`<rect class="win" x="${at - 0.15}" y="${c - wl / 2}" width=".3" height="${wl}" stroke-width=".03"/><line x1="${at}" y1="${c - wl / 2}" x2="${at}" y2="${c + wl / 2}" stroke="#0b0c10" stroke-width=".03"/>`);
     }
   }
 
@@ -364,6 +315,51 @@ function fillUnit(u) {
   unitEl.classList.remove('shown'); void unitEl.offsetWidth; unitEl.classList.add('shown');
 }
 
+/* ---------- 3D-Rundgang ---------- */
+const tourEl = $('#tour');
+let tour = null, tourOpen = false, detailsOpen = false;
+async function getTour() {
+  if (tour) return tour;
+  const { createTour } = await import('./tour.js');
+  tour = createTour($('#tour-gl'), {
+    onRoom: (name, i) => {
+      $('#t-room').textContent = name;
+      document.querySelectorAll('#t-map .rm').forEach((el) => el.classList.toggle('on', +el.dataset.i === i));
+    },
+    onCamera: (x, z, yaw) => {
+      const m = document.getElementById('t-me');
+      if (m) m.setAttribute('transform', `translate(${x.toFixed(2)} ${z.toFixed(2)}) rotate(${(-yaw * 180 / Math.PI).toFixed(1)})`);
+    },
+    onInteract: () => $('#t-hint').classList.add('gone'),
+  });
+  return tour;
+}
+function fillTour(u) {
+  openId = u.id;
+  const F = FLOORS[u.floor];
+  $('#t-crumb').textContent = `Stadlauer Hof · Top ${u.top} · ${F.short} · ${u.side}`;
+  $('#t-top').textContent = u.top;
+  $('#t-status').innerHTML = `<span class="st ${u.status}">${u.status}</span>`;
+  $('#t-data').textContent = `${u.rooms} Zimmer · ${fmtM2(u.area)}${u.out ? ' · ' + u.out.name + ' ' + fmtM2(u.out.area) : ''}`;
+  const pe = $('#t-price'); pe.textContent = fmtEur(u.price); pe.classList.toggle('sold', u.status === 'verkauft');
+  const P = PLANS[u.planKey];
+  const H = P.out ? Math.max(P.D, P.out[2] + P.out[4]) : P.D;
+  const rooms = P.rooms.map((r, i) => `<g class="rm" data-i="${i}"><rect x="${r[1]}" y="${r[2]}" width="${r[3]}" height="${r[4]}"/><text x="${r[1] + r[3] / 2}" y="${r[2] + r[4] / 2 + 0.12}">${r[3] < 2 ? '' : r[0].split(' ')[0]}</text></g>`).join('');
+  const out = P.out ? `<g class="rm out" data-i="-1"><rect x="${P.out[1]}" y="${P.out[2]}" width="${P.out[3]}" height="${P.out[4]}"/><text x="${P.out[1] + P.out[3] / 2}" y="${P.out[2] + P.out[4] / 2 + 0.12}">${P.out[0]}</text></g>` : '';
+  $('#t-map').innerHTML = `<svg viewBox="-0.4 -0.4 ${P.W + 0.8} ${H + 0.8}">${out}${rooms}<rect class="outline" x="0" y="0" width="${P.W}" height="${P.D}"/><g id="t-me"><path d="M0 0 L-1.1 -2.2 A2.4 2.4 0 0 1 1.1 -2.2Z" class="cone"/><circle r=".32" class="dot"/></g></svg>`;
+}
+$('#t-map').addEventListener('click', (e) => { const g = e.target.closest('.rm'); if (g && tour) tour.goRoom(+g.dataset.i); });
+
+function showTour(u) {
+  fillTour(u);
+  $('#t-hint').classList.remove('gone');
+  tourEl.classList.add('open', 'loading');
+  tourEl.setAttribute('aria-hidden', 'false');
+  tourOpen = true;
+  getTour().then((T) => { T.open(u); requestAnimationFrame(() => tourEl.classList.remove('loading')); })
+    .catch((err) => { console.error('Rundgang nicht verfügbar', err); tourEl.classList.remove('open', 'loading'); tourOpen = false; showDetails(u); });
+}
+
 function openUnit(id) {
   if (busy || !introDone) return;
   const u = unitById(id);
@@ -371,7 +367,8 @@ function openUnit(id) {
   busy = true; cinema = true;
   setCursor(false);
   body.classList.add('cinema', 'is-locked');
-  if (!scene) { fillUnit(u); unitEl.classList.add('open'); unitEl.setAttribute('aria-hidden', 'false'); busy = false; return; }
+  getTour().catch(() => {});
+  if (!scene) { showTour(u); busy = false; return; }
   scene.setPaused(false);
   scene.setHover(id);
   let shown = false;
@@ -379,21 +376,37 @@ function openUnit(id) {
     if (p > 0.72 && !shown) {
       shown = true;
       const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
-      setTimeout(() => { fillUnit(u); unitEl.classList.add('open'); unitEl.setAttribute('aria-hidden', 'false'); body.classList.add('on-paper'); }, 180);
+      setTimeout(() => showTour(u), 160);
     }
   }, () => {
-    setTimeout(() => { scene.setPaused(true); busy = false; $('#u-close').focus({ preventScroll: true }); }, 1100);
+    setTimeout(() => { scene.setPaused(true); busy = false; }, 1100);
   });
+}
+
+function showDetails(u) {
+  fillUnit(u);
+  detailsOpen = true;
+  unitEl.classList.toggle('from-tour', tourOpen);
+  $('#u-close span').textContent = tourOpen ? 'Zurück zum Rundgang' : 'Zurück zum Haus';
+  unitEl.classList.add('open'); unitEl.setAttribute('aria-hidden', 'false');
+  body.classList.add('on-paper');
+}
+function hideDetails() {
+  detailsOpen = false;
+  body.classList.remove('on-paper');
+  unitEl.classList.remove('open', 'shown'); unitEl.setAttribute('aria-hidden', 'true');
 }
 
 function closeUnit() {
   if (busy || !openId) return;
+  if (detailsOpen && tourOpen) { hideDetails(); return; }
   busy = true;
   const u = unitById(openId);
-  body.classList.remove('on-paper');
+  if (detailsOpen) hideDetails();
   if (scene) { scene.setPaused(false); scene.jumpToUnit(u); }
-  unitEl.classList.remove('open', 'shown');
-  unitEl.setAttribute('aria-hidden', 'true');
+  tourEl.classList.remove('open'); tourEl.setAttribute('aria-hidden', 'true');
+  setTimeout(() => { if (tour) tour.stop(); }, 900);
+  tourOpen = false;
   setTimeout(() => {
     body.classList.remove('cinema', 'is-locked');
     cinema = false;
@@ -408,19 +421,30 @@ function stepUnit(dir) {
   if (!openId || busy) return;
   const i = UNITS.findIndex((u) => u.id === openId);
   const n = UNITS[(i + dir + UNITS.length) % UNITS.length];
-  fillUnit(n);
+  if (tourOpen) {
+    tourEl.classList.add('switching');
+    setTimeout(() => {
+      fillTour(n); if (tour) tour.open(n); if (detailsOpen) fillUnit(n);
+      setTimeout(() => tourEl.classList.remove('switching'), 120);
+    }, 350);
+  } else fillUnit(n);
   unitEl.scrollTo({ top: 0, behavior: 'smooth' });
 }
 $('#u-close').addEventListener('click', closeUnit);
 $('#u-prev').addEventListener('click', () => stepUnit(-1));
 $('#u-next').addEventListener('click', () => stepUnit(1));
+$('#t-close').addEventListener('click', () => { if (detailsOpen) hideDetails(); closeUnit(); });
+$('#t-prev').addEventListener('click', () => stepUnit(-1));
+$('#t-next').addEventListener('click', () => stepUnit(1));
+$('#t-details').addEventListener('click', () => showDetails(unitById(openId)));
+$('#t-req').addEventListener('click', () => toast(`Demo: Die Anfrage zu Top ${unitById(openId).top} ginge jetzt direkt an PUTZ Real Estate.`));
 $('#u-req').addEventListener('click', () => toast(`Demo: Die Anfrage zu Top ${unitById(openId).top} ginge jetzt direkt an PUTZ Real Estate.`));
 $('#u-view').addEventListener('click', () => toast('Demo: Hier wählt der Interessent einen Besichtigungstermin.'));
 addEventListener('keydown', (e) => {
   if (!openId) return;
   if (e.key === 'Escape') closeUnit();
-  if (e.key === 'ArrowRight') stepUnit(1);
-  if (e.key === 'ArrowLeft') stepUnit(-1);
+  if (!tourOpen && e.key === 'ArrowRight') stepUnit(1);
+  if (!tourOpen && e.key === 'ArrowLeft') stepUnit(-1);
 });
 
 let toastT;
@@ -533,6 +557,7 @@ const ldTick = setInterval(() => {
 function finishIntro() {
   if (introDone) return;
   introDone = true;
+  setTimeout(() => import('./tour.js').catch(() => {}), 1500);
   body.classList.add('ready');
   body.classList.remove('is-loading');
   updateScroll();

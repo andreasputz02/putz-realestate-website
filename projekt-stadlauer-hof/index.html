@@ -200,7 +200,6 @@
       <div class="wrap">
         <div class="pitch-top">
           <p class="kicker"><span class="mono">Für Bauträger</span></p>
-          <img class="pitch-logo" src="../assets/img/logo.png" alt="PUTZ Real Estate" width="1400" height="642">
         </div>
         <h2 class="pitch-title">Das Projekt ist erfunden.<br><em>Die Vermarktung nicht.</em></h2>
         <div class="pitch-grid">
@@ -229,6 +228,35 @@
     </footer>
   </div>
 </main>
+
+<!-- 3D-Rundgang -->
+<div id="tour" aria-hidden="true" role="dialog" aria-modal="true" aria-label="3D-Rundgang">
+  <canvas id="tour-gl"></canvas>
+  <div class="t-shade" aria-hidden="true"></div>
+  <header class="t-top">
+    <div class="t-where">
+      <span class="mono" id="t-crumb">Stadlauer Hof</span>
+      <h2 id="t-room">Wohnen / Kochen</h2>
+    </div>
+    <div class="t-nav">
+      <button class="t-btn" id="t-prev" aria-label="Vorherige Wohnung">←</button>
+      <button class="t-btn" id="t-next" aria-label="Nächste Wohnung">→</button>
+      <button class="t-btn t-close" id="t-close"><span>Zurück zum Haus</span> ✕</button>
+    </div>
+  </header>
+  <div class="t-map" id="t-map" aria-label="Grundriss, Räume anklickbar"></div>
+  <aside class="t-card">
+    <div class="t-card-top"><span class="t-no">Top <em id="t-top">1</em></span><span id="t-status"></span></div>
+    <div class="t-data mono" id="t-data"></div>
+    <div class="t-price" id="t-price"></div>
+    <div class="t-card-btns">
+      <button class="btn btn-solid btn-sm" id="t-details"><span>Grundriss &amp; Preis</span></button>
+      <button class="btn btn-line btn-sm" id="t-req"><span>Exposé</span></button>
+    </div>
+  </aside>
+  <div class="t-hint mono" id="t-hint"><span>Ziehen zum Umsehen</span><span>Boden anklicken zum Gehen</span><span class="hide-touch">WASD / Pfeiltasten</span></div>
+  <div class="t-load mono">Wohnung wird eingerichtet …</div>
+</div>
 
 <!-- Wohnung -->
 <div id="unit" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="u-title">

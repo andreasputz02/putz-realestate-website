@@ -273,7 +273,7 @@ body.on-light .hd-by img { filter: invert(1); }
 body.on-light .hd-nav { background: rgba(239,232,216,.7); border-color: rgba(11,12,16,.15); }
 body.on-light .hd-nav a:hover { background: var(--ink); color: var(--paper); }
 body.on-light .demo-tag { color: var(--ink); border-color: rgba(11,12,16,.4); background: rgba(239,232,216,.7); }
-.pitch-logo { filter: none; background: var(--ink); padding: 12px 18px; border-radius: 8px; height: 70px; }
+.pitch-logo { display: block; background: var(--ink); padding: 12px 18px; border-radius: 8px; height: 70px; width: auto; max-width: 60vw; object-fit: contain; box-sizing: border-box; }
 .pitch-title { font-family: var(--serif); font-weight: 500; font-size: clamp(44px, 7.6vw, 136px); line-height: .9; letter-spacing: -.04em; margin: 40px 0 60px; position: relative; z-index: 1; }
 .pitch-title em { color: var(--ink); background: linear-gradient(transparent 62%, var(--yellow) 62%, var(--yellow) 92%, transparent 92%); padding: 0 .05em; }
 .pitch-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(30px, 6vw, 100px); position: relative; z-index: 1; }
@@ -404,4 +404,61 @@ body.on-paper #cursor i { background: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) {
   .mq-track, .grain, .scroll-hint i { animation: none; }
+}
+
+/* ---------- 3D-Rundgang ---------- */
+#tour { position: fixed; inset: 0; z-index: 48; background: #0b0c10; visibility: hidden;
+  clip-path: circle(0% at 50% 50%); transition: clip-path 1s var(--ease), visibility 0s 1s; color: var(--white); }
+#tour.open { visibility: visible; clip-path: circle(150% at 50% 50%); transition: clip-path 1.15s var(--ease), visibility 0s; }
+#tour-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; transition: opacity .35s; }
+#tour.switching #tour-gl, #tour.loading #tour-gl { opacity: 0; }
+.t-shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,8,12,.6) 0%, transparent 22%, transparent 70%, rgba(8,8,12,.65) 100%); }
+.t-top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 22px var(--pad); pointer-events: none; }
+.t-top > * { pointer-events: auto; }
+.t-where .mono { color: var(--yellow); }
+.t-where h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(34px, 4.4vw, 68px); line-height: 1; letter-spacing: -.03em; margin-top: 6px; text-shadow: 0 2px 30px rgba(0,0,0,.5); }
+.t-nav { display: flex; gap: 8px; }
+.t-btn { height: 44px; min-width: 44px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(244,241,234,.35); background: rgba(11,12,16,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: inline-flex; align-items: center; gap: 10px; justify-content: center; transition: background .25s, color .25s; }
+.t-btn:hover { background: var(--white); color: var(--ink); }
+.t-close { background: var(--yellow); color: var(--ink); border-color: var(--yellow); font-weight: 600; font-size: 13px; letter-spacing: .04em; }
+.t-map { position: absolute; left: var(--pad); bottom: 24px; width: min(300px, 32vw); padding: 12px; border-radius: 10px; background: rgba(11,12,16,.6); border: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.t-map svg { display: block; width: 100%; height: auto; }
+.t-map .rm { cursor: pointer; }
+.t-map .rm rect { fill: rgba(244,241,234,.06); stroke: rgba(244,241,234,.5); stroke-width: .06; transition: fill .25s; }
+.t-map .rm.out rect { fill: rgba(143,207,138,.08); stroke-dasharray: .2 .15; }
+.t-map .rm:hover rect { fill: rgba(246,220,126,.22); }
+.t-map .rm.on rect { fill: rgba(246,220,126,.32); stroke: var(--yellow); }
+.t-map .rm text { font-family: var(--mono); font-size: .42px; fill: rgba(244,241,234,.75); text-anchor: middle; pointer-events: none; }
+.t-map .outline { fill: none; stroke: var(--white); stroke-width: .18; pointer-events: none; }
+.t-map .cone { fill: rgba(246,220,126,.35); }
+.t-map .dot { fill: var(--yellow); stroke: var(--ink); stroke-width: .08; }
+.t-card { position: absolute; right: var(--pad); bottom: 24px; width: min(340px, 40vw); padding: 20px 22px; border-radius: 12px; background: rgba(239,232,216,.94); color: var(--ink); backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.t-card-top { display: flex; justify-content: space-between; align-items: center; }
+.t-no { font-family: var(--serif); font-size: 40px; line-height: 1; letter-spacing: -.03em; }
+.t-card .st { border: 1px solid rgba(11,12,16,.2); padding: 5px 10px; border-radius: 99px; }
+.t-data { color: #5f5b52; margin: 10px 0 6px; letter-spacing: .04em; text-transform: none; font-size: .74rem; }
+.t-price { font-family: var(--sans); font-variation-settings: 'wdth' 125; font-weight: 800; font-size: 32px; letter-spacing: -.03em; line-height: 1.05; }
+.t-price.sold { text-decoration: line-through; color: #8a857a; }
+.t-card-btns { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.btn-sm { height: 44px; padding: 0 18px; font-size: 12px; }
+.t-card .btn-line { border-color: rgba(11,12,16,.4); color: var(--ink); }
+.t-card .btn-line::before { background: var(--ink); }
+.t-card .btn-line:hover span { color: var(--paper); }
+.t-hint { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); display: flex; gap: 8px; pointer-events: none; transition: opacity .6s, transform .6s var(--out); }
+.t-hint span { padding: 8px 12px; border-radius: 99px; background: rgba(11,12,16,.6); border: 1px solid var(--line); white-space: nowrap; }
+.t-hint.gone { opacity: 0; transform: translate(-50%, 10px); }
+.t-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--yellow); pointer-events: none; opacity: 0; transition: opacity .3s; }
+#tour.loading .t-load { opacity: 1; }
+#unit.from-tour #u-prev, #unit.from-tour #u-next { display: none; }
+@media (hover: none) { .hide-touch { display: none; } }
+@media (max-width: 900px) {
+  .t-top { padding: 14px 16px; }
+  .t-close span { display: none; }
+  .t-where h2 { font-size: 30px; }
+  .t-map { left: auto; right: 16px; top: auto; bottom: 214px; width: 140px; padding: 8px; }
+  .t-card { left: 16px; right: 16px; bottom: 16px; width: auto; padding: 14px 16px; }
+  .t-no { font-size: 30px; }
+  .t-price { font-size: 26px; }
+  .t-hint { bottom: auto; top: 50%; flex-direction: column; align-items: center; }
 }
