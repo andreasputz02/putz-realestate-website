@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stadlauer Hof — 21 Eigentumswohnungen in 1220 Wien</title>
+<meta name="description" content="Beispielprojekt von PUTZ Real Estate: ein Wiener Zinshaus in Stadlau, 21 Eigentumswohnungen, 3D-Haus mit Etagen, Grundrissen und Preisliste.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0c10">
+<link rel="icon" href="../assets/img/logo-p.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+} }
+</script>
+</head>
+<body class="is-loading">
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="ld-top"><span>Projekt Nº 22</span><span>1220 Wien — Stadlau</span></div>
+  <div class="ld-name"><span>Stadlauer</span> <em>Hof</em><i class="dot"></i></div>
+  <div class="ld-count"><span id="ld-num">00</span><small>%</small></div>
+  <div class="ld-bar"><i id="ld-bar"></i></div>
+</div>
+
+<!-- Header -->
+<header class="hd">
+  <a class="hd-brand" href="#top" aria-label="Stadlauer Hof">
+    <span class="mark">SH</span>
+    <span class="hd-name">Stadlauer Hof<i class="dot"></i></span>
+  </a>
+  <nav class="hd-nav">
+    <a href="#etagen">Etagen</a>
+    <a href="#wohnungen">Wohnungen</a>
+    <a href="#ausstattung">Ausstattung</a>
+    <a href="#lage">Lage</a>
+  </nav>
+  <a class="hd-by" href="#bautraeger" title="Vermarktung">
+    <span>Vermarktung</span>
+    <img src="../assets/img/logo.png" alt="PUTZ Real Estate" width="1400" height="642">
+  </a>
+</header>
+
+<div class="demo-tag">Beispielprojekt · fiktiv</div>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <p class="kicker rv-hero"><span class="mono">Nº 22</span> Zinshaus, neu gebaut — 1220 Wien</p>
+      <h1 class="hero-title" aria-label="Stadlauer Hof">
+        <span class="ln"><span class="split">Stadlauer</span></span>
+        <span class="ln ln2"><em class="split">Hof</em><i class="dot big"></i></span>
+      </h1>
+      <p class="hero-lede rv-hero">Gebaut wie ein Wiener Zinshaus um 1900. Gedacht für die nächsten hundert Jahre. Einundzwanzig Eigentumswohnungen zwischen Alter Donau und Lobau.</p>
+      <div class="hero-cta rv-hero">
+        <a class="btn btn-solid" href="#wohnungen"><span>Wohnung finden</span></a>
+        <a class="btn btn-line" href="#etagen"><span>Durchs Haus</span></a>
+      </div>
+    </div>
+    <dl class="hero-meta rv-hero">
+      <div><dt>Wohnungen</dt><dd>21</dd></div>
+      <div><dt>Größen</dt><dd id="m-size">—</dd></div>
+      <div><dt>Kaufpreis</dt><dd id="m-from">—</dd></div>
+      <div><dt>Bezug</dt><dd>Herbst 2028</dd></div>
+    </dl>
+    <div class="scroll-hint rv-hero"><span>Scrollen</span><i></i></div>
+    <div class="hero-hint rv-hero mono">Das Haus ist anklickbar ↗</div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="mq-track">
+      <span>Zinshaus <em>neu gebaut</em> <i class="dot"></i> Wien Zweiundzwanzig <i class="dot"></i> Stadlauer <em>Hof</em> <i class="dot"></i> 21 Tops <i class="dot"></i> </span>
+      <span>Zinshaus <em>neu gebaut</em> <i class="dot"></i> Wien Zweiundzwanzig <i class="dot"></i> Stadlauer <em>Hof</em> <i class="dot"></i> 21 Tops <i class="dot"></i> </span>
+    </div>
+  </div>
+
+  <!-- ETAGEN -->
+  <section class="floors" id="etagen">
+    <div class="floors-sticky">
+      <div class="fl-panel">
+        <p class="kicker"><span class="mono">01</span> Durchs Haus</p>
+        <div class="fl-big"><span id="fl-num">EG</span><small id="fl-sub">Geschoss</small></div>
+        <h2 class="fl-name" id="fl-name">Erdgeschoss</h2>
+        <p class="fl-text" id="fl-text"></p>
+        <ul class="fl-list" id="fl-list"></ul>
+        <p class="fl-hint mono">Wohnung anklicken: hier oder direkt im Haus.</p>
+      </div>
+      <ol class="fl-rail" id="fl-rail"></ol>
+    </div>
+  </section>
+
+  <!-- Ab hier blickdicht -->
+  <div class="solid">
+
+    <section class="haus" id="haus">
+      <div class="wrap">
+        <p class="kicker rv"><span class="mono">02</span> Das Haus</p>
+        <h2 class="h-xl rv">Gründerzeit,<br><em>aber ehrlich</em> gebaut.</h2>
+        <div class="haus-grid">
+          <p class="lead rv">Mittelrisalit, Gesimse, Kreuzstockfenster, Dreiecksgiebel in der Beletage: Die Fassade zitiert das Wiener Zinshaus um 1900. Dahinter steht ein Neubau mit Wärmepumpe, Fußbodenkühlung und Tiefgarage. Kein Altbau-Kompromiss und auch kein Neubau von der Stange.</p>
+          <dl class="facts" id="facts">
+            <div class="rv"><dt>Wohnungen</dt><dd data-count="21">0</dd></div>
+            <div class="rv"><dt>Wohnfläche gesamt</dt><dd><span data-count="0" id="f-area">0</span><small> m²</small></dd></div>
+            <div class="rv"><dt>Geschosse</dt><dd data-count="6">0</dd></div>
+            <div class="rv"><dt>Stellplätze</dt><dd data-count="18">0</dd></div>
+            <div class="rv"><dt>Heizwärmebedarf</dt><dd><span data-count="24">0</span><small> kWh/m²a</small></dd></div>
+            <div class="rv"><dt>Raumhöhe Beletage</dt><dd>3,10<small> m</small></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="units" id="wohnungen">
+      <div class="wrap">
+        <div class="units-head">
+          <div>
+            <p class="kicker rv"><span class="mono">03</span> Preisliste</p>
+            <h2 class="h-xl rv">Alle <em>21</em> Tops.</h2>
+          </div>
+          <div class="avail rv" id="avail"></div>
+        </div>
+        <div class="filters rv" id="filters">
+          <button class="chip on" data-f="all">Alle</button>
+          <button class="chip" data-f="2">2 Zimmer</button>
+          <button class="chip" data-f="3">3 Zimmer</button>
+          <button class="chip" data-f="4">4 Zimmer</button>
+          <button class="chip" data-f="free">Nur verfügbar</button>
+        </div>
+        <div class="table-wrap rv">
+          <table class="tops">
+            <thead>
+              <tr>
+                <th data-sort="top">Top</th>
+                <th data-sort="floor">Geschoss</th>
+                <th data-sort="rooms">Zimmer</th>
+                <th data-sort="area" class="num">Wohnfläche</th>
+                <th class="num hide-s">Freifläche</th>
+                <th data-sort="price" class="num">Kaufpreis</th>
+                <th>Status</th>
+                <th aria-label="Ansehen"></th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <p class="note">Kaufpreise inkl. 20 % USt., zzgl. Nebenkosten. Für Käufer provisionsfrei. Tiefgaragenplatz € 32.000. Alle Angaben frei erfunden.</p>
+      </div>
+    </section>
+
+    <section class="equip" id="ausstattung">
+      <div class="wrap">
+        <p class="kicker rv"><span class="mono">04</span> Ausstattung</p>
+        <h2 class="h-xl rv">Was <em>drin</em> ist.</h2>
+        <ol class="equip-list">
+          <li class="rv"><span class="mono">01</span><h3>Eichendielen</h3><p>Landhausdielen, geölt, in allen Wohnräumen. Fischgrät in den Penthäusern.</p></li>
+          <li class="rv"><span class="mono">02</span><h3>Heizen &amp; Kühlen</h3><p>Fußbodenheizung über Wärmepumpe, im Sommer leise Kühlung über denselben Kreis.</p></li>
+          <li class="rv"><span class="mono">03</span><h3>Kastenfenster</h3><p>Holz-Alu mit Kreuzstock, wie früher, nur dicht. Zur Straße Schallschutzklasse 4.</p></li>
+          <li class="rv"><span class="mono">04</span><h3>Raumhöhe</h3><p>2,85 m in den Regelgeschossen, 3,10 m in der Beletage, bis 3,40 m unter Dach.</p></li>
+          <li class="rv"><span class="mono">05</span><h3>Bäder</h3><p>Bis zur Decke in Feinsteinzeug, bodengleiche Duschen, Waschtische aus Eiche.</p></li>
+          <li class="rv"><span class="mono">06</span><h3>Tiefgarage</h3><p>18 Plätze, alle für E-Laden vorgerüstet. Lift direkt bis ins Dachgeschoss.</p></li>
+          <li class="rv"><span class="mono">07</span><h3>Photovoltaik</h3><p>Anlage am Dach deckt den Allgemeinstrom: Lift, Licht, Garage.</p></li>
+          <li class="rv"><span class="mono">08</span><h3>Keller</h3><p>Eigenes Abteil für jede Wohnung, Fahrradraum mit Werkbank im Hof.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="lage" id="lage">
+      <div class="wrap lage-grid">
+        <div>
+          <p class="kicker rv"><span class="mono">05</span> Lage</p>
+          <h2 class="h-xl rv">Stadlau.<br><em>Zwischen Wasser</em> und U-Bahn.</h2>
+          <ul class="dist">
+            <li class="rv"><span>U2 Stadlau</span><b>6 Min.</b><small>zu Fuß</small></li>
+            <li class="rv"><span>S80 Stadlau</span><b>6 Min.</b><small>zu Fuß</small></li>
+            <li class="rv"><span>Alte Donau</span><b>9 Min.</b><small>Rad</small></li>
+            <li class="rv"><span>Donauzentrum</span><b>11 Min.</b><small>Öffis</small></li>
+            <li class="rv"><span>Lobau</span><b>12 Min.</b><small>Rad</small></li>
+            <li class="rv"><span>Stephansplatz</span><b>20 Min.</b><small>Öffis</small></li>
+          </ul>
+          <p class="note">Adresse und Wegzeiten fiktiv, gerundet.</p>
+        </div>
+        <div class="map rv" id="map"></div>
+      </div>
+    </section>
+
+    <!-- Bauträger -->
+    <section class="pitch" id="bautraeger">
+      <div class="wrap">
+        <div class="pitch-top">
+          <p class="kicker"><span class="mono">Für Bauträger</span></p>
+          <img class="pitch-logo" src="../assets/img/logo.png" alt="PUTZ Real Estate" width="1400" height="642">
+        </div>
+        <h2 class="pitch-title">Das Projekt ist erfunden.<br><em>Die Vermarktung nicht.</em></h2>
+        <div class="pitch-grid">
+          <p class="pitch-lead">So sieht eine Projektseite aus, wenn wir dein Bauvorhaben übernehmen: eigener Name, eigenes Gesicht, ein Haus, durch das man sich klicken kann, statt eines PDF mit Grundrissen. Die Preisliste zeigt immer den aktuellen Stand, und jede Anfrage landet direkt bei uns.</p>
+          <ol class="pitch-list">
+            <li><b>Ab der Baubewilligung</b> Projektname, Auftritt und Seite stehen, bevor der Kran kommt.</li>
+            <li><b>Visualisierung, Film, Foto</b> Aus einer Hand, abgestimmt auf die Seite.</li>
+            <li><b>Preise aus echten Abschlüssen</b> Wir kennen die Donaustadt, unser Büro ist hier.</li>
+            <li><b>Live-Verfügbarkeit</b> Reserviert heißt reserviert. Ohne Excel-Liste per Mail.</li>
+            <li><b>Wöchentlicher Bericht</b> Anfragen, Besichtigungen, Anbote, auf einen Blick.</li>
+          </ol>
+        </div>
+        <div class="pitch-cta">
+          <a class="btn btn-ink" href="mailto:office@putzrealestate.at?subject=Projektvermarktung%20-%20Anfrage"><span>Projekt besprechen</span></a>
+          <a class="btn btn-ink-line" href="tel:+436643500662"><span>+43 664 3500 662</span></a>
+          <a class="pitch-more" href="../bautraeger.html">Mehr zur Projektvermarktung →</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="ft">
+      <div class="wrap ft-row">
+        <span>Stadlauer Hof<i class="dot"></i> ist ein fiktives Beispielprojekt von PUTZ Real Estate GmbH, Ilse-Buck-Straße 28, 1220 Wien. Gebäude, Pläne, Preise und Verfügbarkeiten sind frei erfunden.</span>
+        <span><a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a></span>
+      </div>
+    </footer>
+  </div>
+</main>
+
+<!-- Wohnung -->
+<div id="unit" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="u-title">
+  <div class="u-inner">
+    <header class="u-head">
+      <div class="u-crumb mono"><span id="u-crumb">3. OG · Straßenseite</span></div>
+      <div class="u-nav">
+        <button class="u-btn" id="u-prev" aria-label="Vorherige Wohnung">←</button>
+        <button class="u-btn" id="u-next" aria-label="Nächste Wohnung">→</button>
+        <button class="u-btn u-close" id="u-close" aria-label="Schließen"><span>Zurück zum Haus</span> ✕</button>
+      </div>
+    </header>
+    <div class="u-body">
+      <div class="u-plan">
+        <svg id="plan" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="u-plan-foot mono"><span>Grundriss · schematisch</span><span id="u-scale"></span></div>
+      </div>
+      <aside class="u-info">
+        <h2 class="u-title" id="u-title">Top <em>12</em></h2>
+        <div class="u-status" id="u-status"></div>
+        <div class="u-price" id="u-price"></div>
+        <div class="u-per mono" id="u-per"></div>
+        <dl class="u-data" id="u-data"></dl>
+        <details class="u-rooms" open>
+          <summary>Raumaufstellung</summary>
+          <table id="u-rooms"></table>
+        </details>
+        <div class="u-cta">
+          <button class="btn btn-ink" id="u-req"><span>Exposé anfordern</span></button>
+          <button class="btn btn-ink-line" id="u-view"><span>Besichtigung</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div id="cursor" aria-hidden="true"><i></i><span id="cursor-label"></span></div>
+<div id="toast" role="status"></div>
+<div id="flash" aria-hidden="true"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
