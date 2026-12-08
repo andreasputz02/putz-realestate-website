@@ -1,3 +1,38 @@
+// ---------- Weihnachtsschmuck am Logo ----------
+// Muetze und Lichterkette liegen als SVG ueber dem Logobild — im Kopf und in
+// der Fusszeile. Das SVG rechnet im Koordinatensystem von assets/img/logo.png
+// (1400 x 640), sitzt also bei jeder Logogroesse richtig.
+//
+// Der Schmuck verschwindet am 7. Jaenner 2027 von selbst. Danach tut dieser
+// Block nichts mehr; er kann dann samt dem Abschnitt "WEIHNACHTSSCHMUCK" in
+// css/style.css geloescht werden.
+(function () {
+  const ENDE = new Date(2027, 0, 7);   // 7. Jaenner 2027, 0 Uhr
+  if (new Date() >= ENDE) return;
+
+  const DEKO = `<span class="logo-deko" aria-hidden="true"><svg viewBox="-80 -190 1560 840" fill="none">
+<defs><filter id="wd-schein" x="-120%" y="-120%" width="340%" height="340%"><feGaussianBlur stdDeviation="26"/></filter>
+<linearGradient id="wd-rot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2594d"/><stop offset="1" stop-color="#a62f28"/></linearGradient></defs>
+<path class="wd-kabel" d="M268 -116L296 -96L325 -79L354 -63L382 -49L410 -38L439 -29L468 -21L496 -16L524 -13L553 -12L582 -13L610 -16L638 -21L667 -29L696 -38L724 -49L752 -63L781 -79L810 -96L838 -116L838 -116L870 -100L901 -85L933 -73L964 -63L996 -54L1028 -48L1059 -44L1091 -42L1122 -41L1154 -43L1186 -47L1217 -52L1249 -60L1280 -70L1312 -82L1344 -95L1375 -111L1407 -129L1438 -148L1470 -170" stroke="#fbe48b" stroke-opacity=".55" stroke-width="14" stroke-linecap="round"/>
+<rect x="439" y="-23" width="26" height="22" rx="7" fill="#efe3bd" opacity=".8"/><rect x="564" y="-11" width="26" height="22" rx="7" fill="#efe3bd" opacity=".8"/><rect x="687" y="-38" width="26" height="22" rx="7" fill="#efe3bd" opacity=".8"/><rect x="937" y="-65" width="26" height="22" rx="7" fill="#efe3bd" opacity=".8"/><rect x="1129" y="-40" width="26" height="22" rx="7" fill="#efe3bd" opacity=".8"/><rect x="1317" y="-87" width="26" height="22" rx="7" fill="#efe3bd" opacity=".8"/>
+<g class="wd-licht" style="--wd-t:0.0s"><circle cx="452" cy="37" r="58" fill="#fbe48b" opacity=".3" filter="url(#wd-schein)"/><path d="M429 17 a34 34 0 1 1 46 0 l-23 36 z" fill="#fbe48b"/><circle cx="444" cy="11" r="9" fill="#fffdf4" opacity=".75"/></g><g class="wd-licht" style="--wd-t:0.4s"><circle cx="577" cy="49" r="58" fill="#f0695c" opacity=".3" filter="url(#wd-schein)"/><path d="M554 29 a34 34 0 1 1 46 0 l-23 36 z" fill="#f0695c"/><circle cx="569" cy="23" r="9" fill="#fffdf4" opacity=".75"/></g><g class="wd-licht" style="--wd-t:0.8s"><circle cx="700" cy="22" r="58" fill="#fff3d2" opacity=".3" filter="url(#wd-schein)"/><path d="M677 2 a34 34 0 1 1 46 0 l-23 36 z" fill="#fff3d2"/><circle cx="692" cy="-4" r="9" fill="#fffdf4" opacity=".75"/></g><g class="wd-licht" style="--wd-t:1.3s"><circle cx="950" cy="-5" r="58" fill="#8ed49c" opacity=".3" filter="url(#wd-schein)"/><path d="M927 -25 a34 34 0 1 1 46 0 l-23 36 z" fill="#8ed49c"/><circle cx="942" cy="-31" r="9" fill="#fffdf4" opacity=".75"/></g><g class="wd-licht" style="--wd-t:1.7s"><circle cx="1142" cy="20" r="58" fill="#fbe48b" opacity=".3" filter="url(#wd-schein)"/><path d="M1119 -0 a34 34 0 1 1 46 0 l-23 36 z" fill="#fbe48b"/><circle cx="1134" cy="-6" r="9" fill="#fffdf4" opacity=".75"/></g><g class="wd-licht" style="--wd-t:2.1s"><circle cx="1330" cy="-27" r="58" fill="#f0695c" opacity=".3" filter="url(#wd-schein)"/><path d="M1307 -47 a34 34 0 1 1 46 0 l-23 36 z" fill="#f0695c"/><circle cx="1322" cy="-53" r="9" fill="#fffdf4" opacity=".75"/></g>
+<g class="wd-muetze" transform="translate(138 160) rotate(-10) scale(.86)">
+<path d="M-150 -44 C-152 -206 -36 -322 176 -300 C120 -230 54 -128 116 -44 Z" fill="url(#wd-rot)"/>
+<path d="M-150 -44 C-152 -206 -36 -322 176 -300 C96 -286 -22 -210 -78 -108 C-104 -60 -120 -44 -150 -44 Z" fill="#ffffff" opacity=".13"/>
+<rect x="-186" y="-52" width="372" height="104" rx="52" fill="#fdfbf4"/>
+<rect x="-186" y="-52" width="372" height="48" rx="24" fill="#ffffff" opacity=".55"/>
+<circle cx="196" cy="-302" r="60" fill="#fdfbf4"/>
+<circle cx="180" cy="-318" r="26" fill="#ffffff" opacity=".6"/>
+</g></svg></span>`;
+
+  document.querySelectorAll("a.logo").forEach((logo, nr) => {
+    if (!logo.querySelector(".logo-img") || logo.querySelector(".logo-deko")) return;
+    logo.classList.add("ist-weihnachtlich");
+    // Eigene Namen je Logo, damit Filter und Farbverlauf nicht doppelt heissen.
+    logo.insertAdjacentHTML("beforeend", DEKO.replace(/wd-schein|wd-rot/g, (n) => n + "-" + nr));
+  });
+})();
+
 // ---------- Header scroll state ----------
 const header = document.querySelector(".site-header");
 const onScroll = () => {

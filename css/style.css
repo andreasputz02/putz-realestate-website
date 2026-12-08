@@ -184,6 +184,59 @@ p.lede {
   height: 46px;
 }
 
+/* ============================================================
+   WEIHNACHTSSCHMUCK AM LOGO — Muetze und Lichterkette
+   Zeitlich begrenzt: js/script.js haengt das SVG nur bis zum
+   7. Jaenner 2027 ein. Danach greift hier nichts mehr, und dieser
+   Abschnitt kann samt dem Block in script.js geloescht werden.
+   ============================================================ */
+
+.logo.ist-weihnachtlich { position: relative; }
+
+.logo-deko {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: wd-auftauchen 0.7s var(--ease) both;
+}
+
+/* Das SVG rechnet im Koordinatensystem des Logobildes (1400 x 640) und
+   ragt nach oben und zu beiden Seiten darueber hinaus — daher die
+   Prozentwerte: 5,7 % nach links, 29,7 % nach oben. Nach oben sind das
+   bei 40px Logohoehe rund 11px und damit weniger, als die Kopfleiste
+   auch im zusammengeschobenen Zustand an Polsterung hat. */
+.logo-deko svg {
+  position: absolute;
+  left: -5.714%;
+  top: -29.688%;
+  width: 111.429%;
+  height: 131.25%;
+  overflow: visible;
+}
+
+@keyframes wd-auftauchen {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Die Lichter glimmen leicht versetzt auf und ab. */
+.wd-licht {
+  animation: wd-glimmen 3.4s ease-in-out infinite;
+  animation-delay: var(--wd-t, 0s);
+}
+
+@keyframes wd-glimmen {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-deko, .wd-licht { animation: none; }
+}
+
 /* ---------- Header / Nav ---------- */
 
 .site-header {

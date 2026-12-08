@@ -148,7 +148,7 @@ if (!empty($_SESSION['tippgeber_id']) && !isset($_GET['token'])) {
 <meta name="theme-color" content="#0b0b0c">
 <meta name="robots" content="noindex, nofollow">
 <title>Tippgeber-Anmeldung — PUTZ Real Estate</title>
-<link rel="stylesheet" href="css/site.min.css?v=0c0e0f6a">
+<link rel="stylesheet" href="css/site.min.css?v=71e7f719">
 </head>
 <body class="page-dark">
 
