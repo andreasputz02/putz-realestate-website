@@ -431,7 +431,7 @@
           </div>
           <div class="form-row">
             <div class="field"><label for="moedling-email">E-Mail</label><input type="email" id="moedling-email" name="email" autocomplete="email" required></div>
-            <div class="field"><label for="moedling-telefon">Telefon</label><input type="tel" id="moedling-telefon" name="telefon" required autocomplete="tel"></div>
+            <div class="field"><label for="moedling-telefon">Telefon</label><input type="tel" id="moedling-telefon" name="telefon" autocomplete="tel" required></div>
           </div>
           <div class="assistent-knoepfe"><button type="button" class="btn btn-outline" data-zurueck>Zurück</button><button type="submit" class="btn btn-gold">Bewertung anfordern <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
           <p class="assistent-hinweis">Wir melden uns persönlich bei dir. Deine Angaben verwenden wir nur für diese Anfrage — mehr dazu im <a href="datenschutz">Datenschutz</a>.</p>
@@ -581,6 +581,13 @@
       <div class="reel-slider" data-reveal>
         <div class="reel-track">
           <div class="reel-card">
+            <video src="assets/video/reel-rundgang.mp4?v=1" poster="assets/img/reels/reel-rundgang.webp" preload="none" muted loop playsinline></video>
+            <button type="button" class="reel-sound" aria-label="Ton einschalten">
+              <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>
+              <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+            </button>
+          </div>
+          <div class="reel-card">
             <video src="assets/video/reel-streifing.mp4?v=2" poster="assets/img/reels/reel-streifing.webp" preload="none" muted loop playsinline></video>
             <button type="button" class="reel-sound" aria-label="Ton einschalten">
               <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>
@@ -612,10 +619,11 @@
 
         <div class="slider-controls">
           <div class="slider-progress" role="tablist" aria-label="Reel Auswahl">
-            <button class="slider-dot" type="button" data-index="0" aria-label="Reel 1 von 4"></button>
-            <button class="slider-dot" type="button" data-index="1" aria-label="Reel 2 von 4"></button>
-            <button class="slider-dot" type="button" data-index="2" aria-label="Reel 3 von 4"></button>
-            <button class="slider-dot" type="button" data-index="3" aria-label="Reel 4 von 4"></button>
+            <button class="slider-dot" type="button" data-index="0" aria-label="Reel 1 von 5"></button>
+            <button class="slider-dot" type="button" data-index="1" aria-label="Reel 2 von 5"></button>
+            <button class="slider-dot" type="button" data-index="2" aria-label="Reel 3 von 5"></button>
+            <button class="slider-dot" type="button" data-index="3" aria-label="Reel 4 von 5"></button>
+            <button class="slider-dot" type="button" data-index="4" aria-label="Reel 5 von 5"></button>
           </div>
           <div class="slider-arrows">
             <button class="slider-arrow" data-dir="-1" aria-label="Vorheriges Reel">
@@ -1042,7 +1050,7 @@
        es hinter justimmo.php, war das Menue so lange tot, wie die
        Schnittstelle brauchte; bei kaltem Zwischenspeicher sind das
        mehrere Sekunden. -->
-  <script defer src="js/script.js?v=67"></script>
+  <script defer src="js/script.js?v=68"></script>
 
 </body>
 </html>

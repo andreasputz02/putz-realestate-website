@@ -230,7 +230,7 @@ document.querySelectorAll(".video-slider-track, .testimonial-slider-track, .team
 
 // ---------- Reels: automatisch abspielen, sobald die Sektion sichtbar wird ----------
 (function () {
-  const reels = document.querySelectorAll(".reel-card video");
+  const reels = [...document.querySelectorAll(".reel-card video")];
   if (!reels.length) return;
 
   // Browser erlauben automatisches Abspielen nur ohne Ton.
@@ -240,14 +240,63 @@ document.querySelectorAll(".video-slider-track, .testimonial-slider-track, .team
     v.playsInline = true;
   });
 
+  const schalter = (v) => v.closest(".reel-card").querySelector(".reel-sound");
+  const schalterStand = (v, an) => {
+    const b = schalter(v);
+    if (!b) return;
+    b.classList.toggle("is-on", an);
+    b.setAttribute("aria-label", an ? "Ton ausschalten" : "Ton einschalten");
+  };
+  const alleStumm = () => reels.forEach((v) => { v.muted = true; schalterStand(v, false); });
+
   // Bei reduzierter Bewegung nichts von selbst starten.
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     reels.forEach((v) => v.setAttribute("controls", ""));
     return;
   }
 
+  // Das erste Reel soll mit Ton anlaufen (data-ton-auto steht nur auf der
+  // Startseite). Ton von selbst lassen Browser nur zu, wenn der Besucher die
+  // Seite schon angefasst hat. Also: zuerst mit Ton versuchen; wird es
+  // abgelehnt, laeuft das Reel stumm weiter und der Ton kommt beim ersten
+  // Klick oder Tastendruck dazu — solange das Reel dann zu sehen ist und
+  // niemand den Ton von Hand abgedreht hat.
+  const tonVideo = document.querySelector(".reel-card[data-ton-auto] video");
+  let tonVonHand = false;
+
+  const imBild = (v) => {
+    const r = v.getBoundingClientRect();
+    const breite = window.innerWidth || document.documentElement.clientWidth;
+    const hoehe = window.innerHeight || document.documentElement.clientHeight;
+    return r.bottom > hoehe * 0.1 && r.top < hoehe * 0.9 && r.right > 0 && r.left < breite;
+  };
+
+  const tonProbieren = () => {
+    if (!tonVideo || tonVonHand || !tonVideo.muted || !imBild(tonVideo)) return;
+    alleStumm();
+    tonVideo.muted = false;
+    const laeuft = tonVideo.play();
+    if (!laeuft) { schalterStand(tonVideo, true); return; }
+    laeuft.then(() => schalterStand(tonVideo, true)).catch(() => {
+      tonVideo.muted = true;
+      schalterStand(tonVideo, false);
+      tonVideo.play().catch(() => {});
+    });
+  };
+
+  if (tonVideo) {
+    ["pointerdown", "keydown", "touchend"].forEach((art) => {
+      window.addEventListener(art, (e) => {
+        // Der Ton-Schalter regelt den Ton selbst.
+        if (e.target && e.target.closest && e.target.closest(".reel-sound")) return;
+        setTimeout(tonProbieren, 0);
+      }, true);
+    });
+  }
+
   if (!("IntersectionObserver" in window)) {
     reels.forEach((v) => v.play().catch(() => {}));
+    tonProbieren();
     return;
   }
 
@@ -257,6 +306,7 @@ document.querySelectorAll(".video-slider-track, .testimonial-slider-track, .team
         const v = entry.target;
         if (entry.isIntersecting) {
           v.play().catch(() => {}); // Scheitert z.B. im Energiesparmodus — kein Grund für einen Fehler.
+          if (v === tonVideo) tonProbieren();
         } else {
           v.pause();
         }
@@ -266,25 +316,19 @@ document.querySelectorAll(".video-slider-track, .testimonial-slider-track, .team
   );
   reels.forEach((v) => io.observe(v));
 
-  // Ton-Schalter: immer nur ein Reel darf hörbar sein.
+  // Ton-Schalter: immer nur ein Reel darf hörbar sein. Ab dem ersten Griff
+  // zum Schalter entscheidet der Besucher, der Automatik-Ton haelt sich raus.
   document.querySelectorAll(".reel-sound").forEach((btn) => {
     btn.addEventListener("click", () => {
       const card = btn.closest(".reel-card");
       const video = card && card.querySelector("video");
       if (!video) return;
-      const turnOn = video.muted;
-      reels.forEach((v) => {
-        v.muted = true;
-        const b = v.closest(".reel-card").querySelector(".reel-sound");
-        if (b) {
-          b.classList.remove("is-on");
-          b.setAttribute("aria-label", "Ton einschalten");
-        }
-      });
-      if (turnOn) {
+      tonVonHand = true;
+      const anschalten = video.muted;
+      alleStumm();
+      if (anschalten) {
         video.muted = false;
-        btn.classList.add("is-on");
-        btn.setAttribute("aria-label", "Ton ausschalten");
+        schalterStand(video, true);
         video.play().catch(() => {});
       }
     });
