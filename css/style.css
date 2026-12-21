@@ -167,6 +167,92 @@ p.lede {
 
 .btn-block { width: 100%; }
 
+/* ============================================================
+   INTRO — der gelbe Punkt waechst
+   Nur auf der Startseite und nur beim ersten Aufruf je Sitzung: ein
+   cremefarbener Vorhang, auf dem ein gelber Punkt aufploppt, in zwei
+   Schueben waechst, den Bildschirm fuellt, den Schriftzug zeigt und
+   dann in den goldenen Punkt des Logos in der Kopfleiste schrumpft.
+
+   Angeschaltet wird der Vorhang von einem kurzen Skript im Kopf von
+   index.html (setzt .intro-an und .intro-sperre am <html>), bewegt von
+   js/intro.js. Ohne JavaScript und bei reduzierter Bewegung bleibt
+   alles aus — die beiden Klassen werden dann gar nicht erst gesetzt.
+   ============================================================ */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;   /* ueber allem, auch ueber dem Einwilligungs-Hinweis (400) */
+  background: #f4f1ea;
+  display: grid;
+  place-items: center;
+}
+
+html:not(.intro-an) .intro { display: none; }
+html.intro-sperre, html.intro-sperre body { overflow: hidden; }
+
+/* Letzter Abschnitt: die Seite liegt schon frei, der Vorhang ist nur
+   noch der schrumpfende Punkt. */
+.intro.ist-offen { background: transparent; pointer-events: none; }
+
+.intro-punkt {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 40px;      /* Durchmesser bei scale(1) — js/intro.js rechnet damit */
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: #f9e08a;
+  transform: scale(0);
+  will-change: transform;
+  /* Der erste Plopp kommt aus dem CSS und laeuft damit schon beim ersten
+     Bildaufbau los — js/intro.js wird mit "defer" geladen und kaeme auf
+     einer frisch geladenen Seite rund eine Sekunde zu spaet. Das Skript
+     wartet das Ende dieser Bewegung ab und macht dann weiter. */
+  animation: intro-plopp 560ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@keyframes intro-plopp {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* Der Schriftzug ist das Logo als Maske: dadurch wird das weisse Logo
+   hier schwarz, ohne dass eine zweite Bilddatei noetig waere. */
+.intro-wort {
+  position: relative;
+  z-index: 2;
+  width: min(62vw, 520px);
+  aspect-ratio: 1400 / 640;
+  background: #111;
+  -webkit-mask: url("../assets/img/logo.webp") center / contain no-repeat;
+  mask: url("../assets/img/logo.webp") center / contain no-repeat;
+  opacity: 0;
+}
+
+.intro-weiter {
+  position: fixed;
+  right: 18px;
+  bottom: 16px;
+  z-index: 3;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(17, 17, 17, 0.55);
+  background: none;
+  border: 0;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: color 0.3s var(--ease);
+}
+.intro-weiter:hover, .intro-weiter:focus-visible { color: #111; }
+.intro.ist-offen .intro-weiter { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .intro { display: none; } }
+
 /* ---------- Logo ---------- */
 
 .logo {

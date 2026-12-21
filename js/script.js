@@ -33,6 +33,17 @@
   });
 })();
 
+// ---------- Warten, bis das Intro durch ist ----------
+// Auf der Startseite liegt beim ersten Aufruf je Sitzung der Intro-Vorhang
+// ueber der Seite (js/intro.js). Alles, was der Besucher sehen soll statt
+// es zu verpassen, haengt sich hier ein und startet erst danach. Laeuft
+// kein Intro — also auf allen anderen Seiten und bei jedem weiteren
+// Aufruf —, geschieht es sofort.
+const nachIntro = (was) => {
+  if (!window.INTRO_LAEUFT) { was(); return; }
+  document.addEventListener("introfertig", was, { once: true });
+};
+
 // ---------- Header scroll state ----------
 const header = document.querySelector(".site-header");
 const onScroll = () => {
@@ -97,47 +108,49 @@ document.querySelectorAll(".mobile-nav-group").forEach((group) => {
 // — und ohne Beobachter blieben sie dauerhaft auf opacity: 0 stehen,
 // also unsichtbar. Ein MutationObserver nimmt darum alles auf, was
 // nachtraeglich hinzukommt.
-if ("IntersectionObserver" in window) {
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in-view");
-          io.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.14, rootMargin: "0px 0px -60px 0px" }
-  );
+nachIntro(() => {
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14, rootMargin: "0px 0px -60px 0px" }
+    );
 
-  // Steht ein Element beim Aufnehmen schon im Blickfeld — oder ist der
-  // Besucher bereits daran vorbeigescrollt —, wird es sofort gezeigt.
-  // Der Beobachter allein genuegt dafuer nicht: er meldet sich nur bei
-  // einer Aenderung, und wer die Seite neu laedt und dabei die alte
-  // Scrollstellung zurueckbekommt, saehe die Karten sonst nie.
-  const zeigen = (el) => {
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight && r.bottom > -window.innerHeight) {
-      el.classList.add("in-view");
-      io.unobserve(el);
-    }
-  };
+    // Steht ein Element beim Aufnehmen schon im Blickfeld — oder ist der
+    // Besucher bereits daran vorbeigescrollt —, wird es sofort gezeigt.
+    // Der Beobachter allein genuegt dafuer nicht: er meldet sich nur bei
+    // einer Aenderung, und wer die Seite neu laedt und dabei die alte
+    // Scrollstellung zurueckbekommt, saehe die Karten sonst nie.
+    const zeigen = (el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > -window.innerHeight) {
+        el.classList.add("in-view");
+        io.unobserve(el);
+      }
+    };
 
-  const aufnehmen = (wurzel) => {
-    if (wurzel.nodeType !== 1) return;
-    const alle = wurzel.hasAttribute("data-reveal")
-      ? [wurzel, ...wurzel.querySelectorAll("[data-reveal]")]
-      : [...wurzel.querySelectorAll("[data-reveal]")];
-    alle.forEach((el) => { io.observe(el); zeigen(el); });
-  };
+    const aufnehmen = (wurzel) => {
+      if (wurzel.nodeType !== 1) return;
+      const alle = wurzel.hasAttribute("data-reveal")
+        ? [wurzel, ...wurzel.querySelectorAll("[data-reveal]")]
+        : [...wurzel.querySelectorAll("[data-reveal]")];
+      alle.forEach((el) => { io.observe(el); zeigen(el); });
+    };
 
-  aufnehmen(document.body);
-  new MutationObserver((eintraege) => {
-    eintraege.forEach((e) => e.addedNodes.forEach(aufnehmen));
-  }).observe(document.body, { childList: true, subtree: true });
-} else {
-  document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("in-view"));
-}
+    aufnehmen(document.body);
+    new MutationObserver((eintraege) => {
+      eintraege.forEach((e) => e.addedNodes.forEach(aufnehmen));
+    }).observe(document.body, { childList: true, subtree: true });
+  } else {
+    document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("in-view"));
+  }
+});
 
 // ---------- Accordion ----------
 document.querySelectorAll(".accordion-item").forEach((item) => {
@@ -618,7 +631,7 @@ document.querySelectorAll("form[data-contact-form]").forEach((form) => {
 // Verlauf von links nach rechts wird das Wort in Buchstaben zerlegt
 // und jeder bekommt denselben Puls mit ein wenig Versatz.
 // Ohne JavaScript bleibt das Wort unveraendert stehen.
-(function () {
+nachIntro(function () {
   const VERSATZ = 0.075;   // Sekunden je Buchstabe
 
   document.querySelectorAll("[data-leuchtwort]").forEach((wort) => {
@@ -643,7 +656,7 @@ document.querySelectorAll("form[data-contact-form]").forEach((form) => {
 
     beobachter.observe(wort);
   });
-})();
+});
 
 
 // ---------- Diagramme auf den Ortsseiten ----------
