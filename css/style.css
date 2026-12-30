@@ -5198,7 +5198,10 @@ h1 > .eyebrow {
 .ratgeber-karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .ratgeber-karte { display: flex; flex-direction: column; gap: 12px; padding: 30px 28px; background: var(--black-soft); border: 1px solid var(--line-dark); border-radius: var(--radius-md); transition: border-color 0.3s var(--ease); }
 .ratgeber-karte:hover { border-color: var(--gold); }
-.ratgeber-karte h2 { font-size: 22px; color: var(--white); margin: 0; }
+.ratgeber-karte h2, .ratgeber-karte h3 { font-size: 22px; color: var(--white); margin: 0; }
+/* Ortsseiten: Der Verweis auf die Ratgeber-Uebersicht steht mitten in
+   der Einleitung und muss als Link erkennbar sein. */
+.ratgeber-tipps .lede a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 .ratgeber-karte p { font-size: 14.5px; line-height: 1.7; color: rgba(255, 255, 255, 0.65); margin: 0; flex: 1; }
 .ratgeber-karte span { display: inline-flex; align-items: center; gap: 8px; color: var(--gold); font-weight: 500; }
 .ratgeber-karte svg { width: 18px; height: 18px; }
