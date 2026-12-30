@@ -4787,6 +4787,8 @@ body {
 
 /* Marktpreise: Grafiken von imabis, sobald sie vorliegen */
 .preis-grafiken { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+/* Bezirke ohne Baulandwerte zeigen nur eine Kurve — die nimmt dann die ganze Breite. */
+.preis-grafiken.nur-eine { grid-template-columns: minmax(0, 1fr); }
 .preis-grafik {
   margin: 0;
   border: 1px solid var(--line-dark);
@@ -5239,6 +5241,10 @@ h1 > .eyebrow {
 .markt-tabelle table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .markt-tabelle th, .markt-tabelle td { padding: 9px 14px; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, 0.07); color: rgba(255, 255, 255, 0.78); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .markt-tabelle th[scope="row"], .markt-tabelle thead th:first-child { text-align: left; font-weight: 500; white-space: normal; }
+/* Ortsnamen duerfen nicht mitten im Wort brechen ("Simmeri/ng"). Das globale
+   overflow-wrap: anywhere auf body tut das in der schmalen ersten Spalte;
+   hier bleibt der Name ganz, zur Not scrollt die Tabelle (overflow-x: auto). */
+.markt-tabelle th[scope="row"] { overflow-wrap: normal; }
 .markt-tabelle thead th { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
 .markt-tabelle tr:last-child th, .markt-tabelle tr:last-child td { border-bottom: 0; }
 .markt-tabelle a, .markt-liste a { color: var(--gold); text-decoration: none; }
