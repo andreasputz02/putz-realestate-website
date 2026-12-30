@@ -335,7 +335,14 @@ document.querySelectorAll("form[data-contact-form]").forEach((form) => {
     const submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
 
-    fetch("send-mail.php", { method: "POST", body: new FormData(form) })
+    // Welche Seite die Anfrage ausgeloest hat. Ohne das steht in der E-Mail
+    // nur, dass jemand geschrieben hat, nicht woher er kam — und ob sich die
+    // Arbeit an den Orts- und Preisseiten in Anfragen niederschlaegt.
+    // Nur der eigene Pfad, kein Cookie, keine Kennung, kein fremder Dienst.
+    const daten = new FormData(form);
+    if (!daten.has("herkunft")) daten.append("herkunft", location.pathname + location.search);
+
+    fetch("send-mail.php", { method: "POST", body: daten })
       .then((res) => res.json().catch(() => ({ ok: false })))
       .then((data) => {
         if (!status) return;

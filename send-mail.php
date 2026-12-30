@@ -160,7 +160,16 @@ $labels = [
 // Karriere-Initiativbewerbung may include a CV/cover letter upload.
 $attachment = validate_upload('lebenslauf', ['pdf', 'doc', 'docx'], 8 * 1024 * 1024);
 
-$skip = ['website', 'form_name', 'ref'];
+$skip = ['website', 'form_name', 'ref', 'herkunft'];
+
+// Die Seite, auf der das Formular stand. Steht unten in der Fusszeile der
+// Mail, nicht zwischen den Angaben des Absenders. Der Wert kommt aus dem
+// Browser, wird also geprueft: nur ein eigener Pfad, eine Zeile, gekuerzt.
+$herkunft = '';
+if (isset($_POST['herkunft'])) {
+    $roh = substr(trim((string) $_POST['herkunft']), 0, 120);
+    if (preg_match('~^/[A-Za-z0-9/_.\-?=&%]*$~', $roh)) $herkunft = $roh;
+}
 $lines = [];
 
 // If this submission arrived via a tippgeber's referral link, resolve who referred them.
@@ -190,7 +199,8 @@ if ($attachment) {
     $lines[] = 'Anhang: ' . $attachment['name'];
 }
 
-$body = implode("\n", $lines) . "\n\n---\nGesendet über das Formular \"" . $formName . "\" auf putz-realestate.at";
+$body = implode("\n", $lines) . "\n\n---\nGesendet über das Formular \"" . $formName . "\" auf putz-realestate.at"
+    . ($herkunft !== '' ? "\nSeite: https://putz-realestate.at" . $herkunft : '');
 $subject = $formName;
 
 $sent = send_mail_maybe_with_attachment(
