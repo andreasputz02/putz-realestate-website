@@ -21,24 +21,7 @@
 <link rel="apple-touch-icon" href="/assets/img/webicon-192.png">
 <link rel="canonical" href="https://putz-realestate.at/">
 <link rel="preload" as="image" href="assets/img/hero-header-poster.jpg?v=2" fetchpriority="high">
-<link rel="stylesheet" href="css/site.min.css?v=08f22ee4">
-<link rel="preload" as="image" href="assets/img/logo.webp">
-<!-- Intro (der gelbe Punkt waechst): Hier faellt nur die Entscheidung, ob
-     es laeuft — einmal je Sitzung, nie bei reduzierter Bewegung, nie ohne
-     JavaScript. Das Skript steht bewusst im Kopf und nicht in einer
-     eigenen Datei: so liegt der Vorhang schon beim ersten Bildaufbau und
-     die Seite blitzt nicht kurz auf. Bewegt wird er von js/intro.js. -->
-<script>
-(function () {
-  try {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (sessionStorage.getItem("putz-intro")) return;
-    sessionStorage.setItem("putz-intro", "1");
-  } catch (e) { return; }
-  window.INTRO_LAEUFT = true;
-  document.documentElement.classList.add("intro-an", "intro-sperre");
-})();
-</script>
+<link rel="stylesheet" href="css/site.min.css?v=0c0e0f6a">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -286,14 +269,6 @@
 </script>
 </head>
 <body class="page-dark">
-
-<!-- ================= INTRO ================= -->
-<!-- Ohne .intro-an am <html> bleibt dieser Block unsichtbar. -->
-<div class="intro" id="intro">
-  <div class="intro-punkt" id="intro-punkt" aria-hidden="true"></div>
-  <div class="intro-wort" id="intro-wort" role="img" aria-label="PUTZ Real Estate"></div>
-  <button class="intro-weiter" id="intro-weiter" type="button">Überspringen</button>
-</div>
 
 <header class="site-header">
   <div class="container">
@@ -1342,8 +1317,7 @@
        es hinter justimmo.php, war das Menue so lange tot, wie die
        Schnittstelle brauchte; bei kaltem Zwischenspeicher sind das
        mehrere Sekunden. -->
-  <script defer src="js/intro.js?v=1"></script>
-  <script defer src="js/script.js?v=69"></script>
+  <script defer src="js/script.js?v=70"></script>
   <script defer src="js/listings-data.js?v=10"></script>
   <script defer src="justimmo.php?v=6"></script>
   <script defer src="js/listings.js?v=38"></script>
